@@ -20,8 +20,12 @@ contract CredentialManager {
     }
 
     function revokeCredential(address _user, uint256 _index) external {
+        (, address issuer, , bool revoked) = getCredential(_user, _index);
+        require(!revoked, "Credential already revoked");
+        //Removed for now require(issuer == msg.sender, "Only issuer can revoke");
         claimRegistry.revokeClaim(_user, _index);
     }
+
 
     function getCredential(address _user, uint256 index) 
         public 
