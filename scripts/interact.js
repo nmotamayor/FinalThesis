@@ -1,45 +1,57 @@
 const hre = require("hardhat");
-const fs = require("fs");
-const path = require("path");
 
 async function main() {
   console.log("🔗 Connecting to deployed contracts...");
 
-  // Read addresses
-  const deployedAddresses = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "deployedAddresses.json")));
-  const { ClaimRegistry, CredentialManager, Identity } = deployedAddresses;
+  const addresses = require("../deployedAddresses.json");
 
-  // Attach to contracts
-  const claimRegistry = await hre.ethers.getContractAt("ClaimRegistry", ClaimRegistry);
-  const credentialManager = await hre.ethers.getContractAt("CredentialManager", CredentialManager);
+  const credentialManager = await hre.ethers.getContractAt("CredentialManager", addresses.CredentialManager);
+  const identityAddress = addresses.Identity;
 
-  console.log("✅ Contracts connected!");
+  console.log("✅ Contracts connected!\n");
 
-  // 1️⃣ Issue a credential
-  console.log("\n🏥 Issuing credential to Identity...");
+  // 📜 Step 1: Issue multiple credentials
+  console.log("🚀 Issuing multiple credentials...");
 
-  const claimType = 1;
-  const credentialHash = "QmExampleHash123";
+  const credentialsToIssue = [
+    { type: 1, hash: "QmMedicalLicenseHash" },
+    { type: 2, hash: "QmHospitalAuthorizationHash" },
+    { type: 3, hash: "QmInsuranceApprovalHash" }
+  ];
 
-  const tx = await credentialManager.issueCredential(Identity, claimType, credentialHash);
-  await tx.wait();
+  for (const credential of credentialsToIssue) {
+    const tx = await credentialManager.issueCredential(identityAddress, credential.type, credential.hash);
+    await tx.wait();
+    console.log(`✅ Issued credential type ${credential.type}`);
+  }
 
-  console.log("✅ Credential issued!");
+  // 📋 Step 2: Fetch all credentials (before revocation)
+  console.log("\n📋 Credentials BEFORE any revocation:");
+  await printCredentials(credentialManager, identityAddress);
 
-  // 2️⃣ Fetch issued credentials
-  console.log("\n🔍 Fetching credentials for Identity...");
+  // ❌ Step 3: Revoke the second credential
+  console.log("\n❌ Revoking credential at index 1...");
+  const revokeTx = await credentialManager.revokeCredential(identityAddress, 1);
+  await revokeTx.wait();
+  console.log("✅ Credential revoked!\n");
 
-  const claimCount = await credentialManager.getClaimCount(Identity);
-  console.log(`Found ${claimCount} credential(s):\n`);
+  // 📋 Step 4: Fetch all credentials again (after revocation)
+  console.log("📋 Credentials AFTER revocation:");
+  await printCredentials(credentialManager, identityAddress);
+}
+
+async function printCredentials(credentialManager, identityAddress) {
+  const claimCount = await credentialManager.getClaimCount(identityAddress);
+  console.log(`🔍 Found ${claimCount} credential(s):\n`);
 
   for (let i = 0; i < claimCount; i++) {
-    const [claimType, issuer, claimHash, revoked] = await credentialManager.getCredential(Identity, i);
+    const [claimType, issuer, claimHash, revoked] = await credentialManager.getCredential(identityAddress, i);
 
-    console.log(`Credential ${i + 1}:`);
-    console.log(`  Type: ${claimType}`);
-    console.log(`  Issuer: ${issuer}`);
-    console.log(`  Hash: ${claimHash}`);
-    console.log(`  Revoked: ${revoked}`);
+    console.log(`🧾 Credential ${i + 1}:`);
+    console.log(`  📄 Type: ${claimType}`);
+    console.log(`  👤 Issuer: ${issuer}`);
+    console.log(`  🔗 Hash: ${claimHash}`);
+    console.log(`  🚫 Revoked: ${revoked}`);
     console.log();
   }
 }

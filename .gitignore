@@ -25,3 +25,7 @@ yarn-error.log
 
 # VSCode settings (optional if you want to keep private editor configs)
 .vscode/
+
+#Backend
+/backend/node_modules
+/backend/.env
