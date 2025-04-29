@@ -15,7 +15,7 @@ import {
   http
 } from 'wagmi';
 
-import { localhost } from 'wagmi/chains';
+//import { localhost } from 'wagmi/chains';
 
 import {
   QueryClient,
@@ -24,7 +24,27 @@ import {
 
 import '@rainbow-me/rainbowkit/styles.css';
 
-const chains = [localhost];
+const hardhatLocalhost = {
+  id: 31337,
+  name: 'Hardhat',
+  network: 'localhost',
+  nativeCurrency: {
+    decimals: 18,
+    name: 'Ether',
+    symbol: 'ETH',
+  },
+  rpcUrls: {
+    default: {
+      http: ['http://127.0.0.1:8545'],
+    },
+    public: {
+      http: ['http://127.0.0.1:8545'],
+    },
+  },
+};
+
+
+const chains = [hardhatLocalhost];
 const { connectors } = getDefaultWallets({
   appName: 'HealthID',
   projectId: 'healthid-demo',
@@ -34,7 +54,7 @@ const { connectors } = getDefaultWallets({
 const config = createConfig({
   chains,
   transports: {
-    [localhost.id]: http(import.meta.env.VITE_RPC_URL || 'http://localhost:8545'),
+    [hardhatLocalhost.id]: http(import.meta.env.VITE_RPC_URL || 'http://localhost:8545'),
   },
   connectors,
   ssr: false,
