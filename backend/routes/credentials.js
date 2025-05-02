@@ -158,4 +158,22 @@ router.get('/countActive/:userAddress', async (req, res) => {
       res.status(500).json({ success: false, error: err.message });
     }
   });
+
+  router.post('/store', async (req, res) => {
+    const { issuer, claimType, claimHash } = req.body;
+  
+      // Quick validation: basic format
+    if (!ethers.isAddress(issuer) || !claimType || !claimHash) {
+      return res.status(400).json({ message: 'Missing or invalid fields' });
+    }
+
+    try {
+      // Could store to DB here, for now just logging.
+      console.log('Storing credential:', { issuer, claimType, claimHash });
+      res.status(200).json({ message: 'Stored' });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: 'Failed to store' });
+    }
+  });
   

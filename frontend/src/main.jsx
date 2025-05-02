@@ -15,15 +15,14 @@ import {
   http
 } from 'wagmi';
 
-//import { localhost } from 'wagmi/chains';
-
 import {
   QueryClient,
   QueryClientProvider
-} from '@tanstack/react-query'; // ✅ Import React Query
+} from '@tanstack/react-query';
 
 import '@rainbow-me/rainbowkit/styles.css';
 
+// 👇 Define your custom Hardhat chain
 const hardhatLocalhost = {
   id: 31337,
   name: 'Hardhat',
@@ -37,30 +36,31 @@ const hardhatLocalhost = {
     default: {
       http: ['http://127.0.0.1:8545'],
     },
-    public: {
-      http: ['http://127.0.0.1:8545'],
-    },
   },
 };
 
-
 const chains = [hardhatLocalhost];
+
+// 👇 Wallet connectors
 const { connectors } = getDefaultWallets({
   appName: 'HealthID',
   projectId: 'healthid-demo',
   chains,
 });
 
+const rpc = http('http://127.0.0.1:8545'); // 👈 create client once
+
 const config = createConfig({
   chains,
+  publicClient: rpc, // 👈 REQUIRED for wagmi hooks like useWaitForTransactionReceipt
   transports: {
-    [hardhatLocalhost.id]: http(import.meta.env.VITE_RPC_URL || 'http://localhost:8545'),
+    [hardhatLocalhost.id]: rpc,
   },
   connectors,
   ssr: false,
 });
 
-// ✅ Initialize React Query client
+// 👇 React Query client
 const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
