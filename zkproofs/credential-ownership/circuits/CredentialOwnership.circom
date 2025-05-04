@@ -1,12 +1,13 @@
 pragma circom 2.2.2;
 
 template CredentialOwnership() {
-    signal input claimHash;
     signal input privateCredentialHash;
+    signal input claimHash;          // private input
 
-    signal output isValid;
+    signal output isValid;           // public output (always 1 on match)
 
     isValid <== 1 - (claimHash - privateCredentialHash) * (claimHash - privateCredentialHash);
 }
 
-component main = CredentialOwnership();
+// claimHash is public, isValid is public automatically (output)
+component main {public [claimHash]} = CredentialOwnership();
