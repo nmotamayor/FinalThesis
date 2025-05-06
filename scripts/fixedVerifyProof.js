@@ -1,4 +1,3 @@
-// scripts/fixedVerifyProof.js
 const hre = require("hardhat");
 const { BigNumber, providers, Contract } = require("ethers");   // v5
 const fs = require("fs");
@@ -45,9 +44,9 @@ async function main() {
 
   try {
     const ok = await verifier.verifyProof(a, b, c, publicSignals);
-    console.log("✅ Verification result:", ok);
+    console.log("Verification result:", ok);
   } catch (error) {
-    console.error("❌ Verification failed with error:", error.message);
+    console.error("Verification failed with error:", error.message);
     // If there's a revert, try to get the reason
     if (error.data) {
       console.error("Revert reason:", error.data);

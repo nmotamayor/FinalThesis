@@ -35,10 +35,10 @@ const IssueCredentialForm = ({ onIssued }) => {
         claimHash,
       })
       .then(() => {
-        console.log('✅ Stored in backend');
+        console.log('Stored in backend');
       })
       .catch((err) => {
-        console.error('⚠️ Backend store failed:', err);
+        console.error('Backend store failed:', err);
       });
 
       // Refresh UI after a short delay
@@ -52,7 +52,7 @@ const IssueCredentialForm = ({ onIssued }) => {
   }, [isSuccess, isError]);
 
   useEffect(() => {
-    console.log('🔍 useWaitForTransactionReceipt', { txHash, isLoading, isSuccess, isError });
+    console.log('useWaitForTransactionReceipt', { txHash, isLoading, isSuccess, isError });
   }, [txHash, isLoading, isSuccess, isError]);
 
   const handleSubmit = async (e) => {
@@ -68,7 +68,7 @@ const IssueCredentialForm = ({ onIssued }) => {
         args: [address, Number(claimType), claimHash],
       });
 
-      console.log('🧾 Transaction hash:', txHash);
+      console.log('Transaction hash:', txHash);
       if (!txHash) throw new Error('No transaction hash returned!');
 
       setTxHash(txHash);

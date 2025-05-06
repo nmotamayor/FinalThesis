@@ -13,5 +13,8 @@
   "devDependencies": {
     "ethers": "^5.8.0",
     "hardhat": "^2.22.19"
+  },
+  "dependencies": {
+    "cli-table": "^0.3.11"
   }
 }

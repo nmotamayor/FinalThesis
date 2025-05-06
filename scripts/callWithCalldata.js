@@ -1,4 +1,3 @@
-// scripts/callWithCalldata.js
 const hre = require("hardhat");
 const { BigNumber, providers, Contract } = require("ethers");   // v5
 
@@ -28,7 +27,7 @@ async function main() {
   console.log({ a, b, c, publicSignals });
 
   const ok = await verifier.verifyProof(a, b, c, publicSignals);
-  console.log("✅ verifier returned:", ok);
+  console.log(" verifier returned:", ok);
 }
 
 main().catch(console.error);

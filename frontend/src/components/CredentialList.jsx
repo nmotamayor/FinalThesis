@@ -17,7 +17,7 @@ const CredentialList = ({ userAddress, refreshFlag }) => {
   const [loading, setLoading] = useState(true);
   const [expandedIndex, setExpandedIndex] = useState(null);
   const [status, setStatus] = useState('');
-  const [showRevokedOnly, setShowRevokedOnly] = useState(false); // ✅ New state
+  const [showRevokedOnly, setShowRevokedOnly] = useState(false); //  New state
 
   const fetchCredentials = async () => {
     try {
@@ -81,7 +81,7 @@ const CredentialList = ({ userAddress, refreshFlag }) => {
         <p className="text-gray-500">No credentials found.</p>
       ) : (
         <>
-          {/* ✅ Checkbox toggle */}
+          {/* Checkbox toggle */}
           <div className="flex items-center gap-2 mb-2">
             <input
               type="checkbox"
@@ -91,7 +91,7 @@ const CredentialList = ({ userAddress, refreshFlag }) => {
             <label className="text-sm">Show only revoked</label>
           </div>
 
-          {/* ✅ Filter and map credentials */}
+          {/* Filter and map credentials */}
           {credentials
             .filter((cred) => !showRevokedOnly || cred.revoked)
             .map((cred, index) => (

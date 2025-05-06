@@ -1,9 +1,9 @@
-// scripts/optimizedVerification.js
 const hre = require("hardhat");
 const { BigNumber, providers, Contract } = require("ethers");
 const { execSync } = require("child_process");
 const path = require("path");
 const fs = require("fs");
+const deployedAddresses = require("../deployedAddresses.json");
 
 // Utility functions
 const bn = (x) => BigNumber.from(x);
@@ -14,7 +14,7 @@ const tup = (a) => Object.freeze(a); // Keep tuple length fixed
  * This is the most reliable method for on-chain verification
  */
 async function verifyWithZkEsc(verifierContract, proofDir) {
-  console.log("⚙️ Verifying with direct zkSnark calldata generation (recommended method)");
+  console.log(" Verifying with direct zkSnark calldata generation (recommended method)");
   
   try {
     // Generate calldata directly using snarkjs zkesc
@@ -43,11 +43,11 @@ async function verifyWithZkEsc(verifierContract, proofDir) {
     
     // Verify the proof on-chain
     const result = await verifierContract.verifyProof(a, b, c, publicSignals);
-    console.log("✅ Verification result:", result);
+    console.log(" Verification result:", result);
     return result;
     
   } catch (error) {
-    console.error("❌ Error verifying with zkesc:", error);
+    console.error(" Error verifying with zkesc:", error);
     return false;
   }
 }
@@ -57,7 +57,7 @@ async function verifyWithZkEsc(verifierContract, proofDir) {
  * This is useful for debugging or when zkesc isn't available
  */
 async function verifyWithJsonFiles(verifierContract, proofDir) {
-  console.log("\n⚙️ Verifying using JSON files directly (alternative method)");
+  console.log("\n Verifying using JSON files directly (alternative method)");
   
   try {
     // Read and parse the proof files
@@ -84,11 +84,11 @@ async function verifyWithJsonFiles(verifierContract, proofDir) {
     
     // Verify the proof on-chain
     const result = await verifierContract.verifyProof(a, b, c, publicSignals);
-    console.log("✅ Verification result:", result);
+    console.log(" Verification result:", result);
     return result;
     
   } catch (error) {
-    console.error("❌ Error verifying with JSON files:", error);
+    console.error(" Error verifying with JSON files:", error);
     return false;
   }
 }
@@ -98,10 +98,12 @@ async function verifyWithJsonFiles(verifierContract, proofDir) {
  */
 async function main() {
   // Setup
-  const addr = "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6"; // Your contract address
+  const verifierAddress = deployedAddresses.CredentialOwnershipVerifier;
+  console.log("Using verifier at address:", verifierAddress);
+  
   const abi = (await hre.artifacts.readArtifact("CredentialOwnershipVerifier")).abi;
   const provider = new providers.JsonRpcProvider("http://127.0.0.1:8545");
-  const verifier = new Contract(addr, abi, provider);
+  const verifier = new Contract(verifierAddress, abi, provider);
   
   // Path to proof files
   const proofDir = path.join(__dirname, "../zkproofs/credential-ownership/proof");
@@ -109,20 +111,12 @@ async function main() {
   // Run verification methods
   const zkEscResult = await verifyWithZkEsc(verifier, proofDir);
   
-  // Only try JSON verification if zkEsc failed
+  // Only try JSON verification if zkEsc failed 
   if (!zkEscResult) {
-    console.log("\n⚠️ zkEsc verification failed, trying alternative method...");
+    console.log("\n zkEsc verification failed, trying alternative method...");
     await verifyWithJsonFiles(verifier, proofDir);
   }
-  /** 
-  console.log("\n📝 THESIS RECOMMENDATION:");
-  console.log("For your master thesis, we recommend using the direct zkSnark calldata generation method");
-  console.log("as it ensures the proof format matches exactly what the verifier contract expects.");
-  console.log("\nThis approach is more robust for production systems because:");
-  console.log("1. It eliminates potential formatting issues between proof generation and verification");
-  console.log("2. It uses the same tooling (snarkjs) for both proof generation and formatting");
-  console.log("3. It's less prone to errors from manual JSON parsing/formatting");
-  */
+
 }
 
 main().catch(console.error);

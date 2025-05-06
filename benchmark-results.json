@@ -1,0 +1,93 @@
+{
+  "date": "2025-05-06T11:53:13.863Z",
+  "iterations": 5,
+  "environment": {
+    "network": "localhost",
+    "verifierAddress": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
+  },
+  "rawData": {
+    "proofGenerationTimes": [
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    "verificationTimes": [
+      1069,
+      1046,
+      1059,
+      1058,
+      1059
+    ],
+    "gasEstimates": [
+      221582,
+      221582,
+      221582,
+      221582,
+      221582
+    ],
+    "gasUsed": [
+      221582,
+      221582,
+      221582,
+      221582,
+      221582
+    ],
+    "txHashes": [
+      "0x0c12d916ccaf930ed1a12ebe32151ca8e7e9256fe1dbd1d6d3b7f5227f886fbb",
+      "0x6922bf9e14077f3736662fb1c7d77b5d0af590a53a226c3666a8751a69a438cf",
+      "0x410373340c9957a0a36de604db15085abd7628476f212833ae4bcd3f53a8d6b3",
+      "0x4bd9a77399cef88c4a64b563e912120282e42a86d04fc4e8caf550396136c592",
+      "0x61152a462bfd8693fa28b3588108ef46c4631613e1fdf92719fd490fef22da14"
+    ]
+  },
+  "statistics": {
+    "proofGeneration": {
+      "avg": 500,
+      "min": 500,
+      "max": 500,
+      "median": 500,
+      "stdDev": 0,
+      "total": 2500
+    },
+    "verification": {
+      "avg": 1058.2,
+      "min": 1046,
+      "max": 1069,
+      "median": 1059,
+      "stdDev": 7.30479294709987,
+      "total": 5291
+    },
+    "gasEstimation": {
+      "avg": 221582,
+      "min": 221582,
+      "max": 221582,
+      "median": 221582,
+      "stdDev": 0,
+      "total": 1107910
+    },
+    "gasUsed": {
+      "avg": 221582,
+      "min": 221582,
+      "max": 221582,
+      "median": 221582,
+      "stdDev": 0,
+      "total": 1107910
+    }
+  },
+  "costEstimates": {
+    "assumptions": {
+      "gasPrice": "50 gwei",
+      "ethPrice": "$2500 USD"
+    },
+    "averageCostPerVerification": {
+      "eth": 0.011079100000000001,
+      "usd": 27.697750000000003
+    },
+    "totalCost": {
+      "eth": 0.0553955,
+      "usd": 138.48875
+    }
+  }
+}
