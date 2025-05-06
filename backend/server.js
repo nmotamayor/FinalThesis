@@ -2,8 +2,8 @@ const express = require('express');
 const cors = require('cors');
 
 const credentialsRoutes = require('./routes/credentials');
-const mockProofsRoutes = require('./routes/mockProofs'); // Use mock-proofs instead
-
+//const mockProofsRoutes = require('./routes/mockProofs'); // Use mock-proofs instead
+const fixedProofsRoutes = require('./routes/fixed-proofs');
 const app = express();
 
 app.use(cors());
@@ -16,7 +16,7 @@ app.get('/', (req, res) => {
   
 app.use('/api/credentials', credentialsRoutes);
 //app.use('/api/proofs', mockProofsRoutes); // Use mock-proofs routes
-app.use('/api/proofs', require('./routes/proofs'));
+app.use('/api/proofs', fixedProofsRoutes); // Use  fixed proofs route
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

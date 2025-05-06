@@ -1,1 +1,4 @@
-{"claimHash":"QmTestClaimHash","privateCredentialHash":"TestPrivateHash123","ownerAddress":"0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"}
+{
+  "privateCredentialHash": "10010797676724003011",
+  "claimHash": "8701353756553486085"
+}
