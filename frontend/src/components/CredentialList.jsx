@@ -1,146 +1,150 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { writeContract, waitForTransactionReceipt } from 'wagmi/actions';
-import { useConfig } from 'wagmi';
-import { abi as credentialAbi } from '@/contracts/CredentialManager.json';
-import deployedAddresses from '../../../deployedAddresses.json';
+import React, { useState, useEffect } from 'react';
+import { useAccount } from 'wagmi';
 
-const typeLabels = {
-  1: 'Medical License',
-  2: 'Hospital Auth',
-  3: 'Insurance Approval',
-};
-
-const CredentialList = ({ userAddress, refreshFlag }) => {
-  const config = useConfig();
+const CredentialList = () => {
+  const { address } = useAccount();
   const [credentials, setCredentials] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [expandedIndex, setExpandedIndex] = useState(null);
-  const [status, setStatus] = useState('');
-  const [showRevokedOnly, setShowRevokedOnly] = useState(false); //  New state
-
-  const fetchCredentials = async () => {
-    try {
-      const response = await axios.get(`http://localhost:5000/api/credentials/list/${userAddress}`);
-      setCredentials(response.data.credentials || []);
-    } catch (err) {
-      console.error('Failed to fetch credentials:', err);
-      setCredentials([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const [filter, setFilter] = useState('all'); // 'all', 'valid', 'revoked'
+  
   useEffect(() => {
-    if (!userAddress) return;
-    console.log('CredentialList.jsx rendered');
-    setLoading(true);
+    // Mock fetching credentials
+    const fetchCredentials = async () => {
+      // This would be replaced with actual API call
+      setTimeout(() => {
+        const mockCredentials = [
+          {
+            id: 1,
+            type: 'Medical License',
+            issuer: '0x56BEaa',
+            hash: '0x7a4e3b5c2d1f8a9e6b7c5d3a1f2e8d4c6b5a3f2e',
+            revoked: false,
+            issuedAt: '2024-12-15'
+          },
+          {
+            id: 2,
+            type: 'Hospital Authorization',
+            issuer: '0x56BEaa',
+            hash: '0x3f2e1d8c7b6a5f4e9d8c7b6a5f4e3d2c1f8a9e7b',
+            revoked: false,
+            issuedAt: '2025-01-22'
+          },
+          {
+            id: 3,
+            type: 'Insurance Approval',
+            issuer: '0x56BEaa',
+            hash: '0x5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e',
+            revoked: true,
+            issuedAt: '2024-11-10'
+          }
+        ];
+        
+        setCredentials(mockCredentials);
+        setLoading(false);
+      }, 1000);
+    };
+    
     fetchCredentials();
-  }, [userAddress, refreshFlag]);
-
-  const toggleExpand = (index) => {
-    console.log(`Toggling index: ${index}, current: ${expandedIndex}`);
-    setExpandedIndex(expandedIndex === index ? null : index);
+  }, [address]);
+  
+  const filteredCredentials = credentials.filter(cred => {
+    if (filter === 'all') return true;
+    if (filter === 'valid') return !cred.revoked;
+    if (filter === 'revoked') return cred.revoked;
+    return true;
+  });
+  
+  const handleRevokeCredential = (id) => {
+    // This would call your contract method
+    setCredentials(prev => prev.map(cred => 
+      cred.id === id ? { ...cred, revoked: true } : cred
+    ));
   };
-
-  const handleRevoke = async (index) => {
-    try {
-      const tx = await writeContract(config, {
-        address: deployedAddresses.CredentialManager,
-        abi: credentialAbi,
-        functionName: 'revokeCredential',
-        args: [userAddress, index],
-      });
-
-      console.log('Revoking credential...', tx.hash);
-      setStatus(`Revoking credential...`);
-
-      await waitForTransactionReceipt({ config, hash: tx.hash });
-
-      setStatus('Credential revoked');
-      setExpandedIndex(null);
-      setLoading(true);
-      await fetchCredentials();
-
-      setTimeout(() => setStatus(''), 4000);
-    } catch (err) {
-      console.error('Failed to revoke credential:', err);
-      setStatus('Failed to revoke credential');
-      setTimeout(() => setStatus(''), 4000);
-    }
-  };
-
-  if (!userAddress) return <p className="text-gray-500">Connect wallet to view your credentials.</p>;
-  if (loading) return <p>Loading credentials...</p>;
-
+  
+  if (loading) {
+    return (
+      <div className="container">
+        <h1 className="section-heading">Credential List</h1>
+        <div className="spinner" style={{ margin: '3rem auto' }}></div>
+        <p style={{ textAlign: 'center' }}>Loading credentials...</p>
+      </div>
+    );
+  }
+  
   return (
-    <div className="mt-6 space-y-4">
-      {status && <p className="text-sm font-medium text-yellow-300 mt-2">{status}</p>}
-
-      {credentials.length === 0 ? (
-        <p className="text-gray-500">No credentials found.</p>
+    <div className="container">
+      <h1 className="section-heading">Credential List</h1>
+      <p>View and manage your credentials</p>
+      
+      <div className="tabs">
+        <div 
+          className={`tab ${filter === 'all' ? 'active' : ''}`}
+          onClick={() => setFilter('all')}
+        >
+          All
+        </div>
+        <div 
+          className={`tab ${filter === 'valid' ? 'active' : ''}`}
+          onClick={() => setFilter('valid')}
+        >
+          Valid
+        </div>
+        <div 
+          className={`tab ${filter === 'revoked' ? 'active' : ''}`}
+          onClick={() => setFilter('revoked')}
+        >
+          Revoked
+        </div>
+      </div>
+      
+      {filteredCredentials.length === 0 ? (
+        <div className="card" style={{ textAlign: 'center' }}>
+          <p>No credentials found.</p>
+        </div>
       ) : (
-        <>
-          {/* Checkbox toggle */}
-          <div className="flex items-center gap-2 mb-2">
-            <input
-              type="checkbox"
-              checked={showRevokedOnly}
-              onChange={(e) => setShowRevokedOnly(e.target.checked)}
-            />
-            <label className="text-sm">Show only revoked</label>
-          </div>
-
-          {/* Filter and map credentials */}
-          {credentials
-            .filter((cred) => !showRevokedOnly || cred.revoked)
-            .map((cred, index) => (
-              <div
-                key={index}
-                className="border rounded-xl p-4 bg-white text-black shadow-md cursor-pointer hover:bg-gray-50"
-                onClick={() => toggleExpand(index)}
-              >
-                <div className="flex justify-between items-center">
-                  <p className="font-semibold">Credential {index + 1}</p>
-                  <span
-                    className={`text-xs font-medium px-2 py-1 rounded ${
-                      cred.revoked ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'
-                    }`}
-                  >
-                    {cred.revoked ? 'Revoked' : 'Valid'}
-                  </span>
+        <div className="credentials-list">
+          {filteredCredentials.map(credential => (
+            <div key={credential.id} className="credential-item">
+              <div className="credential-header">
+                <div className="credential-type">{credential.type}</div>
+                <div className={`status-indicator status-${credential.revoked ? 'invalid' : 'valid'}`}>
+                  {credential.revoked ? 'Revoked' : 'Valid'}
                 </div>
-
-                {expandedIndex === index && (
-                  <div className="mt-3 text-sm space-y-1">
-                    <p>
-                      <strong>Type:</strong> {typeLabels[cred.claimType] || cred.claimType}
-                    </p>
-                    <p>
-                      <strong>Issuer:</strong> {cred.issuer}
-                    </p>
-                    <p>
-                      <strong>Hash:</strong> {cred.claimHash}
-                    </p>
-
-                    {cred.issuer.toLowerCase() === userAddress.toLowerCase() && !cred.revoked && (
-                      <button
-                        className="mt-2 px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-sm rounded disabled:opacity-50"
-                        disabled={status.includes('Revoking')}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRevoke(index);
-                        }}
-                      >
-                        {status.includes('Revoking') ? 'Revoking...' : 'Revoke'}
-                      </button>
-                    )}
-                  </div>
-                )}
               </div>
-            ))}
-        </>
+              
+              <div className="credential-details">
+                <div className="credential-label">Issuer:</div>
+                <div className="credential-value">{credential.issuer}</div>
+                
+                <div className="credential-label">Hash:</div>
+                <div className="credential-value">{credential.hash}</div>
+                
+                <div className="credential-label">Issued:</div>
+                <div className="credential-value">{credential.issuedAt}</div>
+              </div>
+              
+              {!credential.revoked && (
+                <div style={{ marginTop: '1rem', textAlign: 'right' }}>
+                  <button 
+                    className="btn btn-secondary"
+                    onClick={() => handleRevokeCredential(credential.id)}
+                  >
+                    Revoke
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       )}
+      
+      <div className="info-box" style={{ marginTop: '2rem' }}>
+        <h3 style={{ marginTop: 0 }}>Managing Credentials</h3>
+        <p>
+          Valid credentials can be used to prove identity claims to protected contracts.
+          Revoked credentials are no longer valid but are kept for record-keeping purposes.
+        </p>
+      </div>
     </div>
   );
 };
