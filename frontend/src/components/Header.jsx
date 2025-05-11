@@ -57,7 +57,7 @@ export default Header;
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
-
+  
 const Header = () => {
   return (
     <header className="bg-white border-b border-gray-200">
