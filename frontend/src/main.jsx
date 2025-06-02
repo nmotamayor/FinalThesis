@@ -22,7 +22,7 @@ import {
 
 import '@rainbow-me/rainbowkit/styles.css';
 
-// 👇 Define your custom Hardhat chain
+// Define your custom Hardhat chain
 const hardhatLocalhost = {
   id: 31337,
   name: 'Hardhat',
@@ -41,18 +41,18 @@ const hardhatLocalhost = {
 
 const chains = [hardhatLocalhost];
 
-// 👇 Wallet connectors
+// Wallet connectors
 const { connectors } = getDefaultWallets({
   appName: 'HealthID',
   projectId: 'healthid-demo',
   chains,
 });
 
-const rpc = http('http://127.0.0.1:8545'); // 👈 create client once
+const rpc = http('http://127.0.0.1:8545'); // 
 
 const config = createConfig({
   chains,
-  publicClient: rpc, // 👈 REQUIRED for wagmi hooks like useWaitForTransactionReceipt
+  publicClient: rpc, // 
   transports: {
     [hardhatLocalhost.id]: rpc,
   },
@@ -60,7 +60,7 @@ const config = createConfig({
   ssr: false,
 });
 
-// 👇 React Query client
+// React Query client
 const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById('root')).render(

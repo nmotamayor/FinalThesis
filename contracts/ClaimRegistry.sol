@@ -5,7 +5,7 @@ contract ClaimRegistry {
     struct Claim {
         uint256 claimType;
         address issuer;
-        string claimHash; // IPFS hash or off-chain credential
+        string claimHash;  // Keep as string for now to avoid breaking changes
         bool revoked;
     }
 
@@ -19,6 +19,9 @@ contract ClaimRegistry {
         uint256 _claimType,
         string memory _claimHash
     ) public {
+        // Optional: Add basic validation that hash is not empty
+        require(bytes(_claimHash).length > 0, "Hash cannot be empty");
+        
         Claim memory newClaim = Claim({
             claimType: _claimType,
             issuer: msg.sender,

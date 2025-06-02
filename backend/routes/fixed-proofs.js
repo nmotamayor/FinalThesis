@@ -1,4 +1,3 @@
-// routes/fixed-proofs.js - Modified to match the actual circuit inputs
 const express = require('express');
 const router = express.Router();
 const { execSync } = require('child_process');
@@ -7,10 +6,7 @@ const path = require('path');
 const { ethers } = require('ethers');
 const crypto = require('crypto');
 
-// Log the current directory to help debug path issues
-console.log('Current directory:', process.cwd());
-
-// CORRECTED PATHS: Based on the directory structure
+// Circuit file paths
 const CIRCUIT_DIR = path.join(__dirname, "../../zkproofs/credential-ownership");
 const BUILD_DIR = path.join(CIRCUIT_DIR, "build");
 const JS_DIR = path.join(BUILD_DIR, "CredentialOwnership_js");
@@ -21,19 +17,7 @@ const WITNESS_CALCULATOR_PATH = path.join(JS_DIR, "witness_calculator.js");
 const VERIFICATION_DIR = path.join(CIRCUIT_DIR, "verification");
 const ZKEY_PATH = path.join(VERIFICATION_DIR, "CredentialOwnership_final.zkey");
 
-// Log all paths to help debug
-console.log('Circuit directory path:', CIRCUIT_DIR);
-console.log('Build directory path:', BUILD_DIR);
-console.log('JS directory path:', JS_DIR);
-console.log('Proof directory path:', PROOF_DIR);
-console.log('WASM file path:', WASM_PATH);
-console.log('Generate witness path:', GENERATE_WITNESS_PATH);
-console.log('Witness calculator path:', WITNESS_CALCULATOR_PATH);
-console.log('Verification directory path:', VERIFICATION_DIR);
-console.log('ZKey path:', ZKEY_PATH);
-
-// Check if all required files exist
-console.log('Checking for required files...');
+// Verify required files exist
 const requiredFiles = [
   GENERATE_WITNESS_PATH,
   WITNESS_CALCULATOR_PATH,
@@ -41,38 +25,35 @@ const requiredFiles = [
   ZKEY_PATH
 ];
 
-const missingFiles = [];
-for (const file of requiredFiles) {
-  if (fs.existsSync(file)) {
-    console.log(`✅ Found: ${file}`);
-  } else {
-    console.log(`❌ Missing: ${file}`);
-    missingFiles.push(file);
-  }
-}
+const missingFiles = requiredFiles.filter(file => !fs.existsSync(file));
 
 /**
  * Convert a string to a numeric representation suitable for the ZK circuit
  * Uses SHA-256 hashing and converts to a BigInt
+ * @param {string} str - Input string to convert
+ * @returns {string} Numeric representation as string
  */
 function stringToNumber(str) {
   // Hash the string to get a deterministic representation
   const hash = crypto.createHash('sha256').update(str).digest('hex');
   
   // Convert to a BigInt and then to a string for the circuit
-  // Take only the first 16 characters of the hash to ensure it fits in the circuit constraints
+  // Take only the first 16 characters of the hash to ensure it fits in circuit constraints
   return BigInt('0x' + hash.substring(0, 16)).toString();
 }
 
 /**
- * Generate ZK proof for credential ownership
- * Takes a claimHash and privateCredentialHash, generates a ZK proof
- * that the user knows the private hash without revealing it
+ * Generate ZK proof for credential ownership with string-to-numeric conversion
+ * @route POST /generate
+ * @param {string} claimHash - The hash of the claim
+ * @param {string} privateCredentialHash - The private credential hash
+ * @param {string} address - The user's address
+ * @returns {Object} ZK proof and generation metrics
  */
 router.post('/generate', async (req, res) => {
   const { claimHash, privateCredentialHash, address } = req.body;
   
-  // Validate input
+  // Input validation
   if (!claimHash || !privateCredentialHash || !address) {
     return res.status(400).json({ 
       success: false, 
@@ -89,10 +70,9 @@ router.post('/generate', async (req, res) => {
 
   console.log(`Generating proof for claim: ${claimHash} and address: ${address}`);
   
-  // Check if any required files are missing
+  // Check for missing circuit files
   if (missingFiles.length > 0) {
-    console.log('Missing required files:', missingFiles);
-    console.log('Using mock proof instead');
+    console.log('Circuit files not available, using mock proof');
     return useMockProof(res);
   }
   
@@ -101,55 +81,41 @@ router.post('/generate', async (req, res) => {
     const numericClaimHash = stringToNumber(claimHash);
     const numericPrivateHash = stringToNumber(privateCredentialHash);
     
-    console.log('Converted inputs to numeric format:');
-    console.log(`- Original claimHash: ${claimHash}`);
-    console.log(`- Numeric claimHash: ${numericClaimHash}`);
-    console.log(`- Original privateHash: ${privateCredentialHash}`);
-    console.log(`- Numeric privateHash: ${numericPrivateHash}`);
+    console.log('Converting inputs to numeric format for circuit compatibility');
     
-    // 1. Create input file for the circuit - ONLY INCLUDE INPUTS THE CIRCUIT EXPECTS
+    // Create input file for the circuit (only include expected inputs)
     const inputJson = {
       privateCredentialHash: numericPrivateHash,
       claimHash: numericClaimHash
-      // Remove ownerAddress as it's not defined in the circuit
     };
     
     // Ensure proof directory exists
     if (!fs.existsSync(PROOF_DIR)) {
       fs.mkdirSync(PROOF_DIR, { recursive: true });
-      console.log('Created proof directory:', PROOF_DIR);
     }
     
     const inputPath = path.join(PROOF_DIR, 'input.json');
     fs.writeFileSync(inputPath, JSON.stringify(inputJson, null, 2));
-    console.log('Created input file at:', inputPath);
-    console.log('Input content:', JSON.stringify(inputJson, null, 2));
     
-    // 2. Attempt to run the witness generation
+    // Generate witness
     console.log('Generating witness...');
     const startTime = Date.now();
     try {
-      // Use path.join for constructing paths to handle Windows/Unix differences
       const witnessOutputPath = path.join(PROOF_DIR, 'witness.wtns');
-      
-      // Use quotes around paths to handle spaces
       const witnessGenCommand = `node "${GENERATE_WITNESS_PATH}" "${WASM_PATH}" "${inputPath}" "${witnessOutputPath}"`;
-      console.log('Running command:', witnessGenCommand);
       
       execSync(witnessGenCommand, { 
         stdio: 'inherit',
-        // Increase timeout for complex circuits
         timeout: 30000 
       });
       
-      console.log('Witness generation completed!');
+      console.log('Witness generation completed');
     } catch (error) {
       console.error('Error generating witness:', error);
-      console.log('Falling back to mock proof');
       return useMockProof(res);
     }
     
-    // 3. Generate the proof
+    // Generate proof
     console.log('Generating proof...');
     try {
       const proofOutputPath = path.join(PROOF_DIR, 'proof.json');
@@ -157,31 +123,27 @@ router.post('/generate', async (req, res) => {
       const witnessPath = path.join(PROOF_DIR, 'witness.wtns');
       
       const proveCommand = `snarkjs groth16 prove "${ZKEY_PATH}" "${witnessPath}" "${proofOutputPath}" "${publicOutputPath}"`;
-      console.log('Running command:', proveCommand);
       
       execSync(proveCommand, { 
         stdio: 'inherit',
-        // Increase timeout for proof generation
         timeout: 60000 
       });
       
-      console.log('Proof generation completed!');
+      console.log('Proof generation completed');
     } catch (error) {
       console.error('Error generating proof:', error);
-      console.log('Falling back to mock proof');
       return useMockProof(res);
     }
     
-    // 4. Check if the proof files exist
-    if (fs.existsSync(path.join(PROOF_DIR, 'proof.json')) && 
-        fs.existsSync(path.join(PROOF_DIR, 'public.json'))) {
-      // Use the generated proof files
-      console.log('Using proof files from:', PROOF_DIR);
+    // Return generated proof
+    const proofPath = path.join(PROOF_DIR, 'proof.json');
+    const publicPath = path.join(PROOF_DIR, 'public.json');
+    
+    if (fs.existsSync(proofPath) && fs.existsSync(publicPath)) {
+      const proofJson = JSON.parse(fs.readFileSync(proofPath));
+      const publicJson = JSON.parse(fs.readFileSync(publicPath));
       
-      const proofJson = JSON.parse(fs.readFileSync(path.join(PROOF_DIR, 'proof.json')));
-      const publicJson = JSON.parse(fs.readFileSync(path.join(PROOF_DIR, 'public.json')));
-      
-      // Format the proof for the verifier contract
+      // Format proof for verifier contract
       const formattedProof = {
         a: [proofJson.pi_a[0], proofJson.pi_a[1]],
         b: [
@@ -194,7 +156,6 @@ router.post('/generate', async (req, res) => {
       
       const proofGenTime = Date.now() - startTime;
       
-      // Return the proof and metrics
       return res.json({
         success: true,
         proof: formattedProof,
@@ -204,8 +165,6 @@ router.post('/generate', async (req, res) => {
         }
       });
     } else {
-      // Fall back to mock proof if no proof files found
-      console.log('Proof files not found, using mock proof');
       return useMockProof(res);
     }
     
@@ -219,7 +178,10 @@ router.post('/generate', async (req, res) => {
   }
 });
 
-// Helper function to return a mock proof
+/**
+ * Returns a mock proof for testing purposes
+ * @param {Object} res - Express response object
+ */
 function useMockProof(res) {
   const mockProof = {
     a: ["0x015a029e32276a9e11af7c09354a3471104f034c5a48116145bab556b7d224a2", 

@@ -12,6 +12,7 @@ const IssueCredentialForm = ({ onIssued }) => {
   const [name, setName] = useState('');
   const [credentialType, setCredentialType] = useState('');
   const [claimHash, setClaimHash] = useState('');
+  const [hashError, setHashError] = useState('');
   const [status, setStatus] = useState('');
   const [txHash, setTxHash] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -34,6 +35,7 @@ const IssueCredentialForm = ({ onIssued }) => {
         setName('');
         setCredentialType('');
         setClaimHash('');
+        setHashError('');
         setStatus('');
         if (onIssued) onIssued();
       }, 2500);
@@ -43,6 +45,26 @@ const IssueCredentialForm = ({ onIssued }) => {
     }
   }, [isSuccess, isError]);
 
+  // Hash validation function
+  const validateHash = (hash) => {
+    // Check if it's a valid 64-character hex string with 0x prefix
+    const hashRegex = /^0x[a-fA-F0-9]{64}$/;
+    return hashRegex.test(hash);
+  };
+
+  // Handle hash input with validation
+  const handleHashChange = (e) => {
+    const value = e.target.value;
+    setClaimHash(value);
+    
+    // Validate in real-time (only if there's a value)
+    if (value && !validateHash(value)) {
+      setHashError('Hash must be a valid 256-bit hex string (0x followed by 64 hex characters)');
+    } else {
+      setHashError('');
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -51,15 +73,23 @@ const IssueCredentialForm = ({ onIssued }) => {
       return;
     }
 
+    // Final hash validation before submission
+    if (!validateHash(claimHash)) {
+      setStatus('Invalid hash format. Please use a proper 256-bit hash (click Generate for a valid example).');
+      setHashError('Invalid hash format');
+      return;
+    }
+
     try {
       setIsProcessing(true);
       setStatus('Submitting transaction...');
 
+      // Same contract call as before
       const txHash = await writeContract(config, {
         address: CONTRACT_ADDRESS,
         abi,
         functionName: 'issueCredential',
-        args: [address, Number(credentialType), claimHash],
+        args: [address, Number(credentialType), claimHash], // Works with your current string-based contract
       });
 
       if (!txHash) throw new Error('No transaction hash returned');
@@ -73,10 +103,12 @@ const IssueCredentialForm = ({ onIssued }) => {
   };
 
   const generateRandomHash = () => {
+    // Your existing function already generates valid hashes!
     const randomHash = '0x' + Array.from({ length: 64 }, () =>
       Math.floor(Math.random() * 16).toString(16)
     ).join('');
     setClaimHash(randomHash);
+    setHashError(''); // Clear any previous errors when generating
   };
 
   return (
@@ -147,11 +179,11 @@ const IssueCredentialForm = ({ onIssued }) => {
             <label className="form-label">Claim Hash</label>
             <div className="input-with-button" style={{ display: 'flex' }}>
               <input
-                className="form-input monospace"
+                className={`form-input monospace ${hashError ? 'border-red-500' : ''}`}
                 style={{ borderRadius: '0.375rem 0 0 0.375rem' }}
                 type="text"
                 value={claimHash}
-                onChange={(e) => setClaimHash(e.target.value)}
+                onChange={handleHashChange}
                 placeholder="0x..."
                 disabled={isProcessing}
               />
@@ -168,13 +200,23 @@ const IssueCredentialForm = ({ onIssued }) => {
                 Generate
               </button>
             </div>
+            {/* Show hash error message */}
+            {hashError && (
+              <p style={{ color: '#dc2626', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+                {hashError}
+              </p>
+            )}
+            {/* Help text */}
+            <p style={{ color: '#6b7280', fontSize: '0.75rem', marginTop: '0.25rem' }}>
+              Must be a 256-bit hash (0x followed by 64 hexadecimal characters)
+            </p>
           </div>
 
           <div style={{ marginTop: '1.5rem' }}>
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={isProcessing || !name || !credentialType || !claimHash}
+              disabled={isProcessing || !name || !credentialType || !claimHash || hashError}
             >
               {isProcessing ? 'Processing...' : 'Deploy Credential'}
             </button>
@@ -187,6 +229,11 @@ const IssueCredentialForm = ({ onIssued }) => {
         <p>
           Credentials represent claims about an identity that are stored on the blockchain.
           Once issued, credentials can be verified by other parties without revealing private information.
+        </p>
+        {/* Updated info text */}
+        <p style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.5rem' }}>
+          <strong>Hash Format:</strong> The claim hash must be a cryptographic hash (256-bit) to ensure 
+          data minimization and GDPR compliance. Use the "Generate" button for a valid example.
         </p>
       </div>
     </div>

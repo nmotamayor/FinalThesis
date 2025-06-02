@@ -36,15 +36,4 @@ describe("CredentialManager", function () {
 
     expect(credential.revoked).to.be.true;
   });
-/*
-  it("Should not allow non-issuer to revoke", async function () {
-    const claimType = 2;
-    const credentialHash = "QmTestHash2";
-    await credentialManager.issueCredential(identity.target, claimType, credentialHash);
-
-    // Try to revoke from someone else
-    await expect(
-      credentialManager.connect(otherUser).revokeCredential(identity.target, 0)
-    ).to.be.revertedWith("Only issuer can revoke");
-  });*/
 });

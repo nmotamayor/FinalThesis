@@ -1,115 +1,77 @@
 {
-  "date": "2025-05-06T14:08:56.032Z",
-  "iterations": 5,
-  "environment": {
-    "network": "localhost",
-    "verifierAddress": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
-  },
-  "rawData": {
-    "proofGenerationTimes": [
-      933,
-      900,
-      835,
-      836,
-      944
-    ],
-    "verificationTimes": [
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    "gasEstimates": [
-      98438198,
-      98438198,
-      98438198,
-      98438198,
-      98438198
-    ],
-    "gasUsed": [
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    "txHashes": [],
-    "isMock": [
-      false,
-      false,
-      false,
-      false,
-      false
-    ]
-  },
-  "statistics": {
-    "allProofs": {
-      "avg": 889.6,
-      "min": 835,
-      "max": 944,
-      "median": 900,
-      "stdDev": 46.48698742659068,
-      "total": 4448
-    },
-    "realProofs": {
-      "avg": 889.6,
-      "min": 835,
-      "max": 944,
-      "median": 900,
-      "stdDev": 46.48698742659068,
-      "total": 4448
-    },
-    "mockProofs": {
-      "avg": 0,
-      "min": 0,
-      "max": 0,
-      "median": 0,
-      "stdDev": 0,
-      "total": 0
-    },
-    "verification": {
-      "avg": 0,
-      "min": 0,
-      "max": 0,
-      "median": 0,
-      "stdDev": 0,
-      "total": 0
-    },
-    "gasEstimation": {
-      "avg": 98438198,
-      "min": 98438198,
-      "max": 98438198,
-      "median": 98438198,
-      "stdDev": 0,
-      "total": 492190990
-    },
-    "gasUsed": {
-      "avg": 0,
-      "min": 0,
-      "max": 0,
-      "median": 0,
-      "stdDev": 0,
-      "total": 0
-    }
+  "metadata": {
+    "timestamp": "2025-06-02T10:21:56.697Z",
+    "benchmarkType": "Zero-Knowledge Credential Verification Performance Analysis",
+    "testEnvironment": "Hardhat Local Network",
+    "iterations": 3,
+    "proofSystem": "Groth16 zkSNARK",
+    "contractAddress": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318"
   },
   "summary": {
-    "totalProofs": 5,
-    "realProofs": 5,
-    "mockProofs": 0
+    "totalIterations": 3,
+    "successfulTransactions": 3,
+    "successRate": "100.0%",
+    "averageProofGeneration": "1091ms",
+    "averageVerificationTime": "66ms",
+    "averageGasUsed": 240262
   },
-  "costEstimates": {
-    "assumptions": {
-      "gasPrice": "50 gwei",
-      "ethPrice": "$2500 USD"
+  "performance": {
+    "proofGenerationTimes": [
+      1071,
+      1044,
+      1159
+    ],
+    "verificationTimes": [
+      61,
+      88,
+      50
+    ],
+    "gasUsageData": [
+      240262,
+      240262,
+      240262
+    ],
+    "transactionHashes": []
+  },
+  "economics": {
+    "gasPrice": 20,
+    "ethPrice": 2500,
+    "averageCostETH": "0.004805",
+    "averageCostUSD": "12.0131"
+  },
+  "analysis": {
+    "readOnlyVerificationCost": "0 gas (free)",
+    "computationalEquivalent": "221,582 gas",
+    "stateChangingVerificationCost": "240262 gas",
+    "storageOverhead": "18680 gas"
+  },
+  "thesisValidation": {
+    "originalClaim": "212,000 gas",
+    "measuredResult": "240262 gas",
+    "differencePercent": "13.3%",
+    "validationStatus": "VALIDATED"
+  },
+  "rawTestData": [
+    {
+      "iteration": 1,
+      "proofGenTime": 1071,
+      "verificationTime": 61,
+      "gasUsed": 240262,
+      "success": true
     },
-    "averageCostPerVerification": {
-      "eth": 0,
-      "usd": 0
+    {
+      "iteration": 2,
+      "proofGenTime": 1044,
+      "verificationTime": 88,
+      "gasUsed": 240262,
+      "success": true
     },
-    "totalCost": {
-      "eth": 0,
-      "usd": 0
+    {
+      "iteration": 3,
+      "proofGenTime": 1159,
+      "verificationTime": 50,
+      "gasUsed": 240262,
+      "success": true
     }
-  }
+  ]
 }

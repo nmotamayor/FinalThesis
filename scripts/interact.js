@@ -11,7 +11,7 @@ async function main() {
   console.log("Contracts connected!\n");
 
   //Step 1: Issue multiple credentials
-  console.log("🚀 Issuing multiple credentials...");
+  console.log("Issuing multiple credentials...");
 
   const credentialsToIssue = [
     { type: 1, hash: "QmMedicalLicenseHash" },
@@ -42,7 +42,7 @@ async function main() {
 
 async function printCredentials(credentialManager, identityAddress) {
   const claimCount = await credentialManager.getClaimCount(identityAddress);
-  console.log(`🔍 Found ${claimCount} credential(s):\n`);
+  console.log(`Found ${claimCount} credential(s):\n`);
 
   for (let i = 0; i < claimCount; i++) {
     const [claimType, issuer, claimHash, revoked] = await credentialManager.getCredential(identityAddress, i);
