@@ -1,10 +1,14 @@
+// frontend/src/App.jsx
+
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import AppRouter from './components/AppRouter';
-import Home from './pages/Home';
+
 import CredentialList from './components/CredentialList';
 import VerifyCredential from './components/VerifyCredential';
 import IssueCredential from './components/IssueCredentialForm';
+import ProveCredentialOwnership from './components/ProveCredentialOwnership';
+
 import './DarkTheme.css';
 
 function App() {
@@ -18,7 +22,7 @@ function App() {
             <Route path="/" element={<IssueCredential />} />
             <Route path="/verify" element={<VerifyCredential />} />
             <Route path="/credentials" element={<CredentialList />} />
-            <Route path="/prove-ownership" element={<VerifyCredential />} />
+            <Route path="/prove-ownership" element={<ProveCredentialOwnership />} />
           </Routes>
         </main>
         

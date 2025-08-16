@@ -18,6 +18,8 @@
     "@headlessui/react": "^2.2.2",
     "axios": "^1.9.0",
     "cli-table": "^0.3.11",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
     "lucide-react": "^0.507.0"
   }
 }

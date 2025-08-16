@@ -1,27 +1,26 @@
+// scripts/deployVerifier.js
 const hre = require("hardhat");
 const fs = require("fs");
 const path = require("path");
 
 async function main() {
-  console.log(" Deploying CredentialOwnershipVerifier...");
+  console.log("Deploying Verifier contract...");
+
   const Verifier = await hre.ethers.getContractFactory("CredentialOwnershipVerifier");
   const verifier = await Verifier.deploy();
-
   await verifier.waitForDeployment();
-  const verifierAddress = verifier.target;
-  console.log(" Verifier deployed to:", verifierAddress);
-  
-  // Update deployedAddresses.json with the new contract address
+  const verifierAddress = await verifier.getAddress();
+  console.log("CredentialOwnershipVerifier deployed to:", verifierAddress);
+
+  // Update the deployedAddresses.json file
   const filePath = path.join(__dirname, "..", "deployedAddresses.json");
-  const deployedAddresses = JSON.parse(fs.readFileSync(filePath));
+  const deployedAddresses = JSON.parse(fs.readFileSync(filePath, "utf-8"));
   
-  // Add the new contract address
   deployedAddresses.CredentialOwnershipVerifier = verifierAddress;
-  
-  // Write the updated addresses back to the file
+
   fs.writeFileSync(filePath, JSON.stringify(deployedAddresses, null, 2));
-  
-  console.log(" Updated deployedAddresses.json with the verifier address!");
+
+  console.log("Verifier address saved to deployedAddresses.json!");
 }
 
 main().catch((error) => {

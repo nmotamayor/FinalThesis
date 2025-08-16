@@ -94,98 +94,123 @@ const ProveCredentialOwnership = () => {
     setPrivateCredentialHash(randomHash);
   };
 
-  const handleGenerateProof = async () => {
-    if (!claimHash || !privateCredentialHash) {
-      setStatus('Please fill in all fields');
+  // New, instrumented function for ProveCredentialOwnership.jsx
+const handleGenerateProof = async () => {
+  alert("Step 1: handleGenerateProof function started.");
+  console.log("handleGenerateProof function started.");
+
+  if (!claimHash || !privateCredentialHash) {
+    setStatus('Please fill in all fields');
+    alert("Validation failed: Missing hashes.");
+    return;
+  }
+  
+  setStep('generating');
+  setStatus('Generating zero-knowledge proof...');
+  setProofMetrics(null);
+  
+  try {
+    const startTime = Date.now();
+    
+    console.log("Attempting to call backend API at http://localhost:5000/api/proofs/generate");
+    alert("Step 2: About to make the API call to the backend.");
+    
+    // Call the API to generate the proof
+    const response = await axios.post('http://localhost:5000/api/proofs/generate', {
+      claimHash,
+      privateCredentialHash,
+      address
+    });
+    
+    console.log("Backend response received:", response.data);
+    alert("Step 3: Backend API call was successful!");
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || 'Backend returned success: false');
+    }
+    
+    const proofGenTime = response.data.metrics?.proofGenerationTimeMs || (Date.now() - startTime);
+    setProofMetrics({
+      proofGenerationTime: proofGenTime,
+      isMock: response.data.metrics?.isMock || false
+    });
+    
+    setStatus(`Proof generated in ${proofGenTime}ms! Verifying on-chain...`);
+    setStep('verifying');
+    
+    await verifyProofOnChain(response.data.proof);
+    
+  } catch (error) {
+    console.error('CRITICAL ERROR in handleGenerateProof:', error);
+    alert(`Step 4: An error occurred! Check the browser console. Error: ${error.message}`);
+    setStatus(`Error: ${error.message}`);
+    setStep('error');
+  }
+};
+  
+
+// FINAL version of ProveCredentialOwnership.jsx
+const verifyProofOnChain = async (proof) => {
+    if (!VERIFIER_CONTRACT_ADDRESS) {
+      const errorMessage = "Verifier contract address not found. Please deploy it first.";
+      console.error(errorMessage);
+      setStatus(`Error: ${errorMessage}`);
+      setStep('error');
       return;
     }
-    
-    setStep('generating');
-    setStatus('Generating zero-knowledge proof...');
-    setProofMetrics(null);
-    
+
     try {
-      const startTime = Date.now();
-      
-      // Call the API to generate the proof
-      const response = await axios.post('http://localhost:5000/api/proofs/generate', {
-        claimHash,
-        privateCredentialHash,
-        address
-      });
-      
-      if (!response.data.success) {
-        throw new Error(response.data.message || 'Failed to generate proof');
-      }
-      
-      // Capture metrics
-      const proofGenTime = response.data.metrics?.proofGenerationTimeMs || (Date.now() - startTime);
-      setProofMetrics({
-        proofGenerationTime: proofGenTime,
-        isMock: response.data.metrics?.isMock || false
-      });
-      
-      setStatus(`Proof generated in ${proofGenTime}ms! Verifying on-chain...`);
-      setStep('verifying');
-      
-      // Start verification on-chain
-      await verifyProofOnChain(response.data.proof);
-      
-    } catch (error) {
-      console.error('Error generating or verifying proof:', error);
-      setStatus(`Error: ${error.message}`);
-      setStep('error');
-    }
-  };
-  
-  const verifyProofOnChain = async (proof) => {
-    try {
-      const verifyStartTime = Date.now();
-      
-      // Format proof for the verifier contract
       const { a, b, c, publicSignals } = proof;
+
+      // --- START OF THE FINAL FIX ---
+      // The publicSignals array contains the circuit's public outputs. 
+      // The first element should be '1' if the hashes matched.
+      // We must check this BEFORE sending the transaction.
+      const isValid = publicSignals[0] === "1"; 
+
+      if (!isValid) {
+        throw new Error("Proof is valid, but credential hashes do not match.");
+      }
+      // --- END OF THE FINAL FIX ---
+
+      console.log("Proof result is valid (isValid=1). Sending to verifier contract at:", VERIFIER_CONTRACT_ADDRESS);
       
-      // Try using:
-      const gasEstimate = await config.publicClient.estimateGas({
-        account: address,
-        to: VERIFIER_CONTRACT_ADDRESS,
-        data: verifier.interface.encodeFunctionData("verifyProof", [a, b, c, publicSignals])
-      });
-      
-      // Add 20% gas buffer
-      const gasLimit = Math.floor(Number(gasEstimate) * 1.2);
-      
-      // Update metrics with gas estimate
-      setProofMetrics(prev => ({
-        ...prev,
-        gasEstimate: Number(gasEstimate.toString()),
-        verificationStartTime: verifyStartTime
-      }));
-      
-      // Call the verifier contract
-      const tx = await writeContract(config, {
+      const hash = await writeContract(config, {
         address: VERIFIER_CONTRACT_ADDRESS,
         abi: verifierAbi,
         functionName: 'verifyProof',
-        args: [a, b, c, publicSignals],
-        gas: gasLimit
+        args: [a, b, c, publicSignals]
       });
-      
-      // Update verification time
-      setProofMetrics(prev => ({
-        ...prev,
-        verificationTime: Date.now() - verifyStartTime
-      }));
-      
-      setTxHash(tx);
+
+      setTxHash(hash);
       setStatus('Waiting for blockchain confirmation...');
-      
+
     } catch (error) {
-      console.error('Error verifying proof on-chain:', error);
-      setStatus(`Error: ${error.message}`);
+      console.error('Error verifying proof:', error);
+      setStatus(`Verification failed: ${error.message}`);
       setStep('error');
     }
-  };
+};
+
+// Also, update the useEffect for tx success to calculate the duration
+useEffect(() => {
+    if (isTxSuccess && txData) {
+        setStep('success');
+        const verificationTime = proofMetrics?.verificationStartTime 
+            ? Date.now() - proofMetrics.verificationStartTime 
+            : 0;
+            
+        setStatus('Verification successful!');
+        setProofMetrics(prev => ({
+            ...prev,
+            gasUsed: Number(txData.gasUsed.toString()),
+            verificationTime: verificationTime
+        }));
+    } else if (txError) {
+        setStep('error');
+        setStatus(`Verification failed: ${txError.message}`);
+    }
+}, [isTxSuccess, txData, txError]);
   
   const resetForm = () => {
     setStep('input');
