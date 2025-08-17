@@ -77,16 +77,17 @@ router.post('/generate', async (req, res) => {
   }
   
   try {
-    // Convert string inputs to numeric format for the circuit
-    const numericClaimHash = stringToNumber(claimHash);
+    // Convert the private string to a numeric format for the circuit
     const numericPrivateHash = stringToNumber(privateCredentialHash);
     
-    console.log('Converting inputs to numeric format for circuit compatibility');
+    console.log('Using pre-computed public hash and converting private hash for circuit compatibility');
     
-    // Create input file for the circuit (only include expected inputs)
+    // Create input file for the circuit
+    // The public 'claimHash' is already in the correct numeric format from the frontend.
+    // The 'privateCredentialHash' is the raw string that needs conversion.
     const inputJson = {
       privateCredentialHash: numericPrivateHash,
-      claimHash: numericClaimHash
+      claimHash: claimHash
     };
     
     // Ensure proof directory exists

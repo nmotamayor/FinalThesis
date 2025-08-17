@@ -1,14 +1,22 @@
 pragma circom 2.2.2;
 
+include "../../../node_modules/circomlib/circuits/comparators.circom";
+
 template CredentialOwnership() {
     signal input privateCredentialHash;
     signal input claimHash;
     signal output isValid;
 
-    // This constraint forces 'isValid' to be 1 if the hashes match, and a different number otherwise.
-    // A more robust method uses quadratic constraints, but this is clear and sufficient for a demo.
-    isValid <== (claimHash - privateCredentialHash) == 0 ? 1 : 0;
+    // Use the standard IsEqual component from circomlib to check for equality.
+    // This component correctly implements the check using only quadratic constraints.
+    component isEqual = IsEqual();
+    isEqual.in[0] <== privateCredentialHash;
+    isEqual.in[1] <== claimHash;
+
+    // The output 'out' of IsEqual is 1 if inputs are equal, 0 otherwise.
+    isValid <== isEqual.out;
 }
 
-// This now correctly makes BOTH the result and the public hash visible to the verifier.
-component main { public [isValid, claimHash] } = CredentialOwnership();
+// 'isValid' is an output, making it the first public signal.
+// 'claimHash' is a public input, making it the second.
+component main { public [claimHash] } = CredentialOwnership();
